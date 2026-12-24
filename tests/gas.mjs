@@ -49,9 +49,9 @@ export const KEY = "test-key";
 export async function backend(port, begin) {
   const code = readFileSync(join(TESTS, "..", "apps-script", "Code.gs"), "utf8"); let G;
   const rows = n => (G.sheets[n]?.rows || []).slice(1).filter(r => r[0]), B = {
-    log: [], dead: false, slow: 60, cut: null, // cut：給它動作的名稱，回傳 "before"（還沒處理就斷）或 "after"（處理完了，回應沒送到）
+    log: [], dead: false, slow: 60, cut: null, old: [], // old：裝作忘了更新的舊版，不認得這幾個動作；cut：給它動作的名稱，回傳 "before"（還沒處理就斷）或 "after"（處理完了，回應沒送到）
     get sheets() { return G.sheets; }, post: b => G.post({ key: KEY, ...b }),
-    reset() { B.log.length = 0; Object.assign(B, { dead: false, slow: 60, cut: null }); G = fakeGoogle(code, KEY); if (begin) begin(B); },
+    reset() { B.log.length = 0; Object.assign(B, { dead: false, slow: 60, cut: null, old: [] }); G = fakeGoogle(code, KEY); if (begin) begin(B); },
     join: (name, pin) => B.post({ action: "join", name, pin }), save: (name, pin, data) => B.post({ action: "saveMe", name, pin, data }), can: (name, pin) => B.post({ action: "getMe", name, pin }).ok,
     seed: s => B.post({ action: "seedItin", days: s.days.map(d => [d.date, d.dow, d.title, d.stay, d.people]), items: s.items.map(r => [r.date, r.t, r.type, r.mode, r.text, r.note, r.close, r.map, r.tbd === true, r.g, r.people]) }),
     names: () => rows("成員").map(r => r[0]), recs: () => B.post({ action: "list" }).records, mine: name => { const r = rows("個人資料").find(x => x[0] === name); return r ? JSON.parse(r.slice(2).join("")) : null; },
@@ -61,7 +61,7 @@ export async function backend(port, begin) {
     if (B.dead) return q.socket.destroy();
     let t = ""; q.on("data", d => { t += d; }).on("end", async () => {
       const b = q.method === "POST" ? JSON.parse(t) : null, p = new URL(q.url, "http://x").searchParams, what = b ? b.action : "GET " + p; B.log.push(what); await wait(B.slow);
-      const cut = B.cut && B.cut(what), out = cut === "before" ? "" : JSON.stringify(b ? G.post(b) : G.get(Object.fromEntries(p)));
+      const cut = B.cut && B.cut(what), ask = () => { if (!b) { const { ver, ...o } = G.get(Object.fromEntries(p)); return B.old.length ? o : { ...o, ver }; } return B.old.includes(what) ? { ok: false, error: "unknown action" } : G.post(b); }, out = cut === "before" ? "" : JSON.stringify(ask());
       s.writeHead(cut ? 500 : 200, { "access-control-allow-origin": "*", "content-type": cut ? "text/html" : "application/json" }); s.end(cut ? "<html>Google Apps Script error</html>" : out);
     });
   });

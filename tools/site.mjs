@@ -26,11 +26,14 @@ const picked = BOOKS.filter(b => !only || b.id === only).map(book);
 // sw.js 開頭列的檔案清單
 const SW = new Function("self", read("sw.js") + "\nreturn { CORE, BOOK, PICS, V };")({ addEventListener() {} });
 
+// 後端程式是哪一天的。改了要貼到試算表那邊才算數，忘了貼就會不能登入
+const GAS = "apps-script/Code.gs", gasVer = s => (s.match(/^const VER = '(.+?)';/m) || [])[1];
+
 async function fetchItin(T) {
   const r = await fetch(`${T.SHEET_URL}?action=itin`, { signal: AbortSignal.timeout(30000) });
   const d = await r.json();
   if (!d.ok || !d.items?.length) throw new Error("試算表裡還沒有行程");
-  return { days: d.days, items: d.items };
+  return { days: d.days, items: d.items, ver: d.ver };
 }
 
 // 標題字型只下載列出來的字：每本都會用到的在 app/open.js 的 BASE 和 ODD，各本多出來的在 trips/list.js 的 font。這本的 font 該有哪些字（哪些地方用標題字型，寫在 app/print.js 的 titleChars）
@@ -79,7 +82,7 @@ async function check() {
   if (vers.size !== 1) bad.push(`版本號不一致：${[...vers].join("、")}（執行 release 會全部換成同一個）`);
   if (!existsSync(join(ROOT, ".gitignore")) || !read(".gitignore").includes("trips/*/private.json")) bad.push(".gitignore 要有 trips/*/private.json，私人資料才不會上傳");
   // 團體密碼只填在 Apps Script：這個資料夾是公開的，寫在這裡就等於告訴所有人
-  const gs = "apps-script/Code.gs"; if (existsSync(join(ROOT, gs)) && !/^const PASSWORD = '請改成你們的團體密碼';$/m.test(read(gs))) bad.push(`${gs} 第 7 行填了密碼。這個檔案是公開的，要改回「請改成你們的團體密碼」，密碼只填在 Apps Script 裡`);
+  if (existsSync(join(ROOT, GAS)) && !/^const PASSWORD = '請改成你們的團體密碼';$/m.test(read(GAS))) bad.push(`${GAS} 第 7 行填了密碼。這個檔案是公開的，要改回「請改成你們的團體密碼」，密碼只填在 Apps Script 裡`);
   // 2 檔案都在
   const refs = [...html.matchAll(/(?:src|href)="([^":]+?)(?:\?v=\d+)?"/g)].map(m => m[1]).filter(f => !f.startsWith("#")), core = SW.CORE.map(bare);
   for (const f of new Set([...refs, ...core, ...SW.PICS.map(bare)])) if (!existsSync(join(ROOT, f))) bad.push(`找不到檔案：${f}`);
@@ -140,6 +143,7 @@ async function checkOne(k, bad, note, core) {
   if (open.SHEET_URL) try {
     itin = await fetchItin(T);
     if (JSON.stringify([itin.days, itin.items]) !== JSON.stringify([snap.days, snap.items])) note("試算表比 itin.js 新，執行 sync 更新快照");
+    const v = existsSync(join(ROOT, GAS)) && gasVer(read(GAS)); if (v && itin.ver !== v) note(`試算表那邊的程式是${itin.ver ? ` ${itin.ver} 那一版` : "舊版"}，${GAS} 是 ${v}，登入和分帳可能不能用（照 README 的「更新後端程式」做）`);
   } catch (e) { note(`讀不到試算表的行程，改檢查 itin.js（${e.message}）`); }
   const dates = new Set(T.days.map(d => d.date)), names = T.groups.map(g => g.name.replace(/\s/g, "")), seen = new Set();
   const rules = PB || { rules: [], passes: [] }, onMap = ((G || {}).places || []).flatMap(p => p[3].split("|"));

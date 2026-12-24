@@ -128,6 +128,9 @@ const PARTS = {
     await again(); await r.day(2); await until(r.b, "/凡爾賽宮/.test(document.querySelector('#d1').innerText)"); const d2 = await r.read("#d1"); ok("試算表填的行程出現在手機上，備註沒有被藏起來", /10:00/.test(d2) && /RER/.test(d2) && /€22/.test(d2) && /買一日券比較便宜/.test(d2), d2.slice(0, 160));
     await r.turn("home"); ok("目錄上那天的標題也是試算表填的", /羅浮宮/.test(await r.read("#toc .slip:nth-child(2)")));
     const c2 = await cmd2("site.mjs", "sync", id), c3 = await cmd2("site.mjs", "check", id); ok("sync 把行程抓回檔案；沒填的那幾天會提醒", c2.ok && /3 個行程/.test(c2.out) && c3.ok && /還沒有行程：12\/28、12\/30/.test(c3.out), c3.out.split("\n").filter(x => /錯誤/.test(x)).slice(0, 2));
+    // 改了 Code.gs 卻忘了貼到試算表那邊：不用密碼也看得出來
+    mkdirSync(join(to, "apps-script"), { recursive: true }); writeFileSync(join(to, "apps-script/Code.gs"), code); const v0 = await cmd2("site.mjs", "check", id); G.old = ["list"]; const v1 = await cmd2("site.mjs", "check", id); G.old = []; writeFileSync(join(to, "apps-script/Code.gs"), code.replace(/const VER = '.+?'/, "const VER = '2099-01-01'")); const v2 = await cmd2("site.mjs", "check", id), told = x => (x.out.match(/試算表那邊的程式[^，]+/) || [""])[0]; rmSync(join(to, "apps-script"), { recursive: true });
+    ok("檢查工具：試算表那邊的程式不是同一版會提醒，同一版就不會", !told(v0) && told(v1) === "試算表那邊的程式是舊版" && /那一版$/.test(told(v2)) && v1.ok && v2.ok, [v0, v1, v2].map(told));
     // 分帳：€12.50 四個人分
     for (const n of ["阿德", "Mina", "老王"]) G.join(n, "1234");
     await r.tab("money"); await r.js("return sync(true)"); await r.click(".tog [data-k=s]"); await wait(150); const chips = await r.js("return [...document.querySelectorAll('.quick [data-amt]')].map(x=>x.textContent).join()"); ok("快速金額跟著幣別走：歐元是 5、10、30、50", chips === "5,10,30,50", chips);

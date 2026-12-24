@@ -1,10 +1,10 @@
-// 登入。後台是真的 Code.gs（gas.mjs 在電腦裡跑），不會連到正式的試算表。用法：node tests/run.mjs "login.mjs ask 5221" "login.mjs who 5223"
+// 登入。後台是真的 Code.gs（gas.mjs 在電腦裡跑），不會連到正式的試算表。用法：node tests/run.mjs "login.mjs ask 5221" "login.mjs who 5223" "login.mjs old 5225"
 import { join } from "node:path"; import { KEY, backend, snapshot, toBackend } from "./gas.mjs"; import { HERE, TURN, test, until, wait } from "./lib.mjs";
 const [part = "ask", PORT = 5221] = process.argv.slice(2), P1 = +PORT, P2 = P1 + 1, G = "#gate .join", q = JSON.stringify, snap = snapshot(join(HERE, "t_r"));
 const DATA = { personal: [{ id: "p1", amount: 1280, currency: "JPY", category: "餐飲", date: "2026-12-01", note: "十一月記的" }], lists: { todo: [{ id: "u1", text: "十一月自己加的待辦" }], shopping: [], seen: [] }, checks: { u1: true }, rate: .2063, budget: 30000, group: "kyoto" };
 const B = await backend(P2, B => { B.join("Haru", "nov-1111"); B.join("Mori", "snow-2222"); B.join("小林", "aaaa"); B.save("Haru", "nov-1111", DATA); B.seed(snap); }), names = () => B.names().join(), THREE = "Haru,Mori,小林";
 
-await test({ ask: "登入：會先問、不會多出帳號", who: "登入：每個地方都能登入" }[part], async (ok, start) => {
+await test({ ask: "登入：會先問、不會多出帳號", who: "登入：每個地方都能登入", old: "登入：試算表那邊的程式忘了更新" }[part], async (ok, start) => {
   const r = await start("t_r", P1, { limit: 110000, fix: toBackend(P2) });
   const type = (sel, v, root = G) => r.js(`const e=document.querySelector(${q(root + " " + sel)});e.focus();e.value=${q(v)};e.dispatchEvent(new Event('input',{bubbles:true}))`), press = (root = G) => r.click(root + " [data-join]");
   const me = k => r.js(`return JSON.parse(localStorage.getItem('2027-kansai_${k}')||'null')`), idle = (root = G) => until(r.b, `!document.querySelector(${q(root + " [data-join].busy")})`);
@@ -13,6 +13,8 @@ await test({ ask: "登入：會先問、不會多出帳號", who: "登入：每�
   const begin = async () => { B.reset(); await r.js("localStorage.clear()").catch(() => {}); await r.open(); await r.click("#enter"); await until(r.b, `document.querySelector(${q(G)})`); };
   const fill = async (n, p, k = KEY, root = G) => { await type(".jName", n, root); await type(".jPin", p, root); await type(".jKey", k, root); };
   const login = async (n, p, k) => { await fill(n, p, k); await press(); await wait(80); await idle(); await wait(500); };
+  // 表單上的那段話在各種寬度都放得下
+  const fits = async () => { const lay = []; for (const w of [320, 390, 820, 1280]) { await r.size(w, 844); await wait(120); const o = await r.js(`const a=document.querySelector('${G} .join-q'),r=a.getBoundingClientRect(),g=document.querySelector('${G}').getBoundingClientRect();return {over:document.documentElement.scrollWidth>innerWidth,out:r.left<g.left-1||r.right>g.right+1,cut:a.scrollWidth>a.clientWidth+1}`); if (o.over || o.out || o.cut) lay.push([w, o]); } await r.size(390, 844, 2); return lay; };
   await r.open(); let v;
 
   if (part === "ask") {
@@ -29,7 +31,7 @@ await test({ ask: "登入：會先問、不會多出帳號", who: "登入：每�
     // 4 名單裡沒有的暱稱：先問
     await begin(); await login("hagen", "abcd"); v = await see(); ok("名單裡沒有的暱稱：先問，還沒建立", /名單裡沒有「hagen」/.test(v.ask) && v.btn === "建立新帳號" && !v.in && names() === THREE, v);
     await r.js(`document.querySelector('${G} .join-q').scrollIntoView({block:'center'})`); await wait(150); await r.shot("login-ask.jpg");
-    const lay = []; for (const w of [320, 390, 820, 1280]) { await r.size(w, 844); await wait(120); const o = await r.js(`const a=document.querySelector('${G} .join-q'),r=a.getBoundingClientRect(),g=document.querySelector('${G}').getBoundingClientRect();return {over:document.documentElement.scrollWidth>innerWidth,out:r.left<g.left-1||r.right>g.right+1,cut:a.scrollWidth>a.clientWidth+1}`); if (o.over || o.out || o.cut) lay.push([w, o]); } await r.size(390, 844, 2); ok("詢問的文字在各種寬度都放得下", !lay.length, lay);
+    const lay = await fits(); ok("詢問的文字在各種寬度都放得下", !lay.length, lay);
     // 電腦忙的時候也一樣：在登入畫面往左滑，不會溜進書裡
     await r.fingers(); await r.swipe(340, 200, 60, 205); await wait(500); v = await see(); ok("在登入畫面左右滑：不會跳過登入", !v.in && (await r.see()).here === "cover" && (await r.see()).gate, await r.see());
     await type(".jName", "haru"); v = await see(); ok("改暱稱後，按鈕變回「登入」，詢問收起來", v.btn === "登入" && v.ask === "", v);
@@ -41,6 +43,21 @@ await test({ ask: "登入：會先問、不會多出帳號", who: "登入：每�
     // 7 團體密碼錯、沒網路
     await begin(); await login("haru", "nov-1111", "bad"); v = await see(); ok("團體密碼錯：說團體密碼錯誤", v.toast === "團體密碼錯誤" && !v.in && v.ask === "" && v.btn === "登入", v);
     B.dead = true; await login("haru", "nov-1111"); v = await see(); ok("連不上時：說連不上，按鈕可以再按", /連不上/.test(v.toast) && v.btn === "登入" && !v.in, v);
+  } else if (part === "old") {
+    // 試算表那邊還是舊版（2026-12-25 真的發生過：登入只跳出一句「unknown action」）
+    const ODD = x => /unknown|action/i.test(x), money = () => r.read("#mView .status");
+    await begin(); B.old = ["list"]; await login("haru", "nov-1111"); v = await see(); ok("登入：說清楚是試算表那邊的程式要更新，現在可以先怎麼用", /舊版，要先更新/.test(v.ask) && /訪客身分/.test(v.ask) && !ODD(v.ask + v.toast) && v.btn === "登入" && !v.in, v);
+    await r.js(`document.querySelector('${G} .join-q').scrollIntoView({block:'center'})`); await wait(2600); await r.shot("login-old.jpg"); ok("那段話留在畫面上，不會自己不見", /舊版/.test((await see()).ask)); const lay = await fits(); ok("那段話在各種寬度都放得下", !lay.length, lay);
+    // 先當訪客記一筆，等更新好了再登入：那筆會帶進帳號，以前存的也在
+    await r.click("#gate [data-guest]"); await r.js("Turn.finish()"); await until(r.b, "isLeaf(here)"); await r.tab("money"); await r.js("const a=document.querySelector('#fAmt');a.value='350';a.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#fSave').click()"); await wait(300); ok("訪客照樣能記帳", ((await me("personal")) || []).some(x => x.amount === 350));
+    await r.js("const m=document.querySelector('#mtabs [data-m=group]');m&&m.click()"); await wait(200); const F = "#mView .join"; await fill("haru", "nov-1111", KEY, F); await press(F); await wait(80); await idle(F); await wait(200); v = await see(F); ok("記帳頁的登入表單也一樣說清楚", /舊版/.test(v.ask || "") && !ODD((v.ask || "") + v.toast), v);
+    B.old = []; await press(F); await wait(80); await idle(F); await until(r.b, "Acct.logged()&&!store.get('dirty',false)&&document.querySelector('#mView .status')"); await wait(300); const mine = B.mine("Haru").personal.map(x => x.amount).sort((a, c) => a - c).join(); ok("更新好以後再按一次就登入，當訪客時記的帳帶進帳號，以前的也在", (await me("me")) === "Haru" && mine === "350,1280", mine);
+    // 以前就登入過的人：不要只寫「離線中」
+    B.old = ["list"]; await r.js("return sync(false)"); await wait(150); let s = await money(), t = await r.toast(); ok("已經登入的人：寫的是程式還是舊版，不是「離線中」", /舊版/.test(s) && !/離線/.test(s + t) && /舊版/.test(t) && !ODD(s + t), [s, t]); await wait(300); await r.shot("login-old-money.jpg");
+    await r.js("M.cache.flights={};return pickFlight(T.flights.find(f=>!f.ret).id)"); B.old = ["list", "setFlight"]; await r.js("return pickFlight(T.flights.filter(f=>!f.ret).at(-1).id)"); t = await r.toast(); ok("登記航班遇到舊版：也說得清楚", /舊版/.test(t) && !ODD(t), t);
+    B.dead = true; await r.js("return pickFlight(T.flights.filter(f=>!f.ret).at(-1).id)"); t = await r.toast(); ok("沒網路時登記航班：說連不上、還沒登記到，不是英文", /連不上網路/.test(t) && !/[a-z]{3}/i.test(t), t);
+    await r.js("return sync(false)"); s = await money(); ok("真的沒網路的時候，還是寫離線中", /離線中/.test(s) && !/舊版/.test(s), s);
+    B.dead = false; B.old = []; await r.js("return sync(false)"); s = await money(); ok("更新好以後：重新整理就變回已連線", /已連線/.test(s), s);
   } else {
     // 8 兩個帳號都在的時候，照打的大小寫
     await begin(); B.join("haru", "dec-3333"); await login("Haru", "nov-1111"); const a1 = await me("me"); await begin(); B.join("haru", "dec-3333"); await login("haru", "dec-3333"); const a2 = await me("me"); ok("兩個帳號都在時，照打的大小寫進各自的帳號", a1 === "Haru" && a2 === "haru", [a1, a2]);

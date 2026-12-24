@@ -7,7 +7,7 @@ const AT_ONCE = 4; // 同時開幾個瀏覽器。再多的話記憶體會不夠�
 // 每一份測試有哪幾組。用時間長的排前面，最後才不會剩一個在等
 const ALL = {
   newbook: "blank,okinawa,long,group,make", memo: "pdf,day,back", solo: "use,look,look night,bare", size: "idle,phone,wide", offline: "out,mix,itin,two,split", look: "trip,trip night,contrast,contrast night,fit,font", update: "off,next,up,wipe",
-  touch: "every,tap", login: "who,ask", cover: "", turn: "all,finger,tap", features: "cover,rest,map,tix,today", shelf: "away,home,hide,many", flow: "money,rest", twin: "team,solo,full"
+  touch: "every,tap", login: "who,ask,old", cover: "", turn: "all,finger,tap", features: "cover,rest,map,tix,today", shelf: "away,home,hide,many", flow: "money,rest", twin: "team,solo,full"
 };
 const H = dirname(fileURLToPath(import.meta.url)), A = process.argv.slice(2), full = A.includes("-v"), L = A.filter(x => x !== "-v"); let list = L.map(x => x.split(" "));
 if (L[0] === "all") {

@@ -163,7 +163,7 @@ function viewGroup() {
   const sv = sharedView(), b = balances(sv), st = settle(b);
   const pend = M.pending.length;
   const status = !remote ? `<i class="dot warn"></i>單機測試模式（共用帳本還沒設定）`
-    : M.online === false ? `<i class="dot warn"></i>離線中${pend ? `，${pend} 筆待上傳` : ""}`
+    : M.online === false ? `<i class="dot warn"></i>${M.old ? OLD_GAS : "離線中"}${pend ? `，${pend} 筆待上傳` : ""}`
     : `<i class="dot ok"></i>已連線${pend ? `，${pend} 筆待上傳` : ""}`;
   const recs = [...sv.records].sort((a, c) => (c.date || "").localeCompare(a.date || "") || (c.createdAt || 0) - (a.createdAt || 0));
   // 每個人：先墊、應分攤、差額。金額長的時候一行放不下，名字自己一行

@@ -1,4 +1,4 @@
-// 自動產生，不要手動改。2026-12-24 從 Google 試算表抓的行程快照：
+// 自動產生，不要手動改。2026-12-25 從 Google 試算表抓的行程快照：
 // 第一次打開網站、還沒連上試算表（或沒網路）時先用這份。更新：node tools/site.mjs sync
 window.ITIN_SNAPSHOT = {
   ok: true,

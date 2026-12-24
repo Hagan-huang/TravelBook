@@ -61,13 +61,13 @@ async function pickFlight(id) {
   M.cache.flights = { ...flightOf(), [M.me]: id }; pickOpen = false; renderFlights();
   try {
     const r = await api.post({ action: "setFlight", name: M.me, flight: id, pin: Acct.pin });
-    if (!r.ok) throw new Error(r.error === "unknown action" ? "要先更新 Apps Script 程式" : r.error || "登記失敗");
+    if (!r.ok) throw new Error(r.error || "登記失敗");
     store.set("cache", M.cache);
     // 順便把行程切到這班對應的組別
     const f = T.flights.find(x => x.id === id);
     if (f && f.g && f.g !== group) setGroup(f.g);
     toast("已登記 " + (f ? f.date + " " + f.legs.map(l => l.no || l.airline).join("→") : ""));
-  } catch (e) { M.cache.flights = { ...flightOf(), [M.me]: old }; renderFlights(); toast(e.message || "連不上網路"); }
+  } catch (e) { M.cache.flights = { ...flightOf(), [M.me]: old }; renderFlights(); toast(e.name === "Error" ? e.message : "連不上網路，還沒登記到，等一下再選一次"); } // 瀏覽器自己丟的錯是英文，不給人看
 }
 let renderFlights = () => {}; // initFlights 以後才有東西可以寫
 function initFlights() {

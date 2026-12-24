@@ -79,7 +79,7 @@ async function applyPatches() {
     if (done.includes(p.id)) continue;
     try {
       const r = await api.post({ action: "patchItin", id: p.id, dates: p.dates, rows: p.rows });
-      if (!r.ok) { if (r.error === "unknown action") toast("行程有更新，但 Apps Script 還是舊版，請更新"); break; }
+      if (!r.ok) { if (r.error === OLD_GAS) toast("行程有更新，但" + OLD_GAS); break; }
       done.push(p.id); store.set("patchesDone", done);
       if (!r.skipped) wrote = true;
     } catch { break; }

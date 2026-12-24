@@ -5,6 +5,8 @@
  * 注意：這份放在公開的 GitHub 上，真正的密碼只改在 Apps Script 裡，不要改這個檔案。
  */
 const PASSWORD = '請改成你們的團體密碼';
+// 這份程式是哪一天的。改了程式就換成當天的日期：從外面（不用密碼）就看得出試算表那邊更新了沒有
+const VER = '2026-12-25';
 
 const MEMBERS = '成員';
 const RECORDS = '分帳紀錄';
@@ -237,7 +239,7 @@ function itin_() {
     note: cellText_(r[5]), close: cellText_(r[6]), map: cellText_(r[7]), tbd: r[8] === true || /^(TRUE|是|✓)$/i.test(String(r[8])),
     g: cellText_(r[9]), people: cellText_(r[10])
   })) : [];
-  return { ok: true, days: days, items: items };
+  return { ok: true, ver: VER, days: days, items: items };
 }
 
 // 第一次：建好「每日」「行程」兩頁，把網頁上的行程寫進去；還沒有行程就只填日期。已經有資料就不會動

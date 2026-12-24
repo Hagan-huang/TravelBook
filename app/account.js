@@ -6,12 +6,14 @@ const remote = !!T.SHEET_URL;
 // ---- 後端：Google 試算表；沒設定網址時用本機測試模式 ----
 // Google 程式有時要好幾秒才回應；超過 20 秒就當作失敗
 const fetchT = (url, opt = {}, ms = 20000) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); return fetch(url, { ...opt, signal: c.signal }).finally(() => clearTimeout(t)); };
+// 試算表那邊的程式比較舊，不認得網站要它做的事，會回「unknown action」：換成看得懂的話
+const OLD_GAS = "試算表那邊的程式還是舊版，要先更新";
 const api = remote ? {
   // 一律用 POST，密碼不會出現在網址裡
   list() { return this.post({ action: "list" }); },
   async post(body) {
-    const r = await fetchT(T.SHEET_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ name: M.me, pin: Acct.pin, ...body, key: M.key }) });
-    return r.json();
+    const r = await (await fetchT(T.SHEET_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ name: M.me, pin: Acct.pin, ...body, key: M.key }) })).json();
+    return r.error === "unknown action" ? { ...r, error: OLD_GAS } : r;
   }
 } : {
   db() { return store.get("demo", { members: [], records: [] }); },
@@ -159,13 +161,13 @@ async function syncOnce(quiet) {
     M.cache = { members: data.members || [], records: data.records || [], flights: data.flights || {} };
     renderFlights();
     store.set("cache", M.cache);
-    M.online = true; syncAt = Date.now();
+    M.online = true; M.old = false; syncAt = Date.now();
     if (!quiet) toast("已同步");
   } catch (e) {
-    M.online = false;
+    M.online = false; M.old = e.message === OLD_GAS;
     if (e.message === "密碼錯誤") { M.key = ""; store.set("key", ""); toast("團體密碼錯誤，請重新輸入"); }
     else if (e.message === "relogin") toast("個人密碼驗證失敗，分帳先存在手機；請到記帳頁重新登入");
-    else if (!quiet) toast("離線中，連上網路後會自動上傳");
+    else if (!quiet) toast(M.old ? OLD_GAS + "，才看得到大家新記的帳" : "離線中，連上網路後會自動上傳");
   }
   refreshMoney();
 }
@@ -190,11 +192,12 @@ function joinForm(msg) {
 
 // 比對暱稱時不管大小寫、全形半形：手機會自動把第一個字母變大寫，電腦不會
 const nameKey = s => String(s).normalize("NFKC").trim().toLowerCase();
+// 寫在表單上的話：會留在畫面上，不像 toast 一下就不見
+const tell = (root, text) => { const q = $(".join-q", root); q.hidden = !text; q.textContent = text; };
 // 名單裡沒有這個暱稱時先問一次，免得打錯字變成新帳號（改了暱稱就重來）
 function askNew(root, name) {
   if (name) root.dataset.fresh = name; else delete root.dataset.fresh;
-  const q = $(".join-q", root); q.hidden = !name;
-  q.textContent = name ? `名單裡沒有「${name}」。以前登入過的話，先檢查暱稱有沒有打錯；第一次來的話，按下面的按鈕建立帳號。` : "";
+  tell(root, name ? `名單裡沒有「${name}」。以前登入過的話，先檢查暱稱有沒有打錯；第一次來的話，按下面的按鈕建立帳號。` : "");
   $("[data-join]", root).textContent = name ? "建立新帳號" : "登入";
 }
 async function doJoin(root) {
@@ -208,12 +211,14 @@ async function doJoin(root) {
   try {
     let r = null;
     if (root.dataset.fresh !== name) {
+      tell(root, "");
       const l = await api.list(), all = l.members || [], hit = all.find(n => n === name) || all.find(n => nameKey(n) === nameKey(name));
       if (!l.ok) r = l; else if (hit) name = hit; else { askNew(root, name); return done(); }
     }
     if (!r) r = await api.post({ action: "join", name, pin });
     done();
-    if (!r.ok) { if (r.error === "密碼錯誤") { M.key = ""; store.set("key", ""); toast("團體密碼錯誤"); return; } return toast(r.error || "登入失敗"); }
+    if (!r.ok) { if (r.error === "密碼錯誤") { M.key = ""; store.set("key", ""); toast("團體密碼錯誤"); return; }
+      return r.error === OLD_GAS ? tell(root, `${OLD_GAS}才能登入，請跟管試算表的人說一聲。行程現在就看得到；先用訪客身分記的帳會存在這支手機，登入以後會帶過去。`) : toast(r.error || "登入失敗"); }
     if (document.activeElement) document.activeElement.blur(); // 收起鍵盤，下面的畫面才會更新
     // 換了帳號：先清掉這支手機上別人的個人資料。有還沒傳上去的，先問是不是同一個人（例如在別台改了名字）
     if (M.me && M.me !== name && !(store.get("dirty", false) && confirm(`這支手機上有「${M.me}」還沒傳上去的帳或清單。你就是「${M.me}」的話按「確定」，會放進「${name}」這個帳號；不是的話按「取消」，會清掉。`))) Acct.clearLocal();
