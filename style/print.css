@@ -1,0 +1,36 @@
+/* 畫和直書標題 */
+
+/* 沒有底色：還沒載好、或沒網路拿不到的時候，看到的就是這一頁的紙和天空，不會多出一塊 */
+.plate button{position:relative;display:block;width:100%;aspect-ratio:3/4;overflow:hidden}
+.plate.tall button{aspect-ratio:2/3}
+.plate img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;opacity:0}
+/* 上色：先出現墨線，顏色再從上往下染開，跟印版畫的順序一樣 */
+.plate .k{filter:grayscale(1) contrast(1.35) brightness(1.22);mix-blend-mode:multiply}
+.plate.lit .k{opacity:1;transition:opacity .35s}
+.plate.lit .c{opacity:1;-webkit-mask:linear-gradient(#000 33.3%,transparent 66.6%) 0 0/100% 300% no-repeat;mask:linear-gradient(#000 33.3%,transparent 66.6%) 0 0/100% 300% no-repeat;animation:suri 1.1s .1s cubic-bezier(.4,.1,.3,1) both}
+.plate.done .c{-webkit-mask:none;mask:none;animation:none}
+.plate.done .k{display:none}
+.plate figcaption{font-size:13px;line-height:1.5;color:var(--dim);margin-top:8px}
+/* 夜色：畫裱在深藍的紙上，稍微暗一點 */
+.dark .plate .k{display:none}
+.dark .plate.lit .c{opacity:.88;-webkit-mask:none;mask:none;animation:none}
+.dark .plate.lit button{background:var(--slip)}
+
+.tate{display:block;writing-mode:vertical-rl;font-family:var(--disp);letter-spacing:.08em}
+.tate>span{display:block;animation:write .45s calc(.05s + var(--i,0)*.1s) var(--ease) both}
+.still .tate>span{animation:none}
+/* 一欄比一欄低一點 */
+.tate>span+span{margin-top:1.1em}.tate>span+span+span{margin-top:2.2em}.tate>span+span+span+span{margin-top:3.3em}
+.tate.xl{font-size:clamp(38px,11.8vw,50px);line-height:1.3}
+.tate.l{font-size:clamp(28px,8.7vw,38px);line-height:1.34}
+.tate.m{font-size:clamp(23px,7.1vw,32px);line-height:1.34}
+.tate.s{font-size:clamp(18px,5.5vw,26px);line-height:1.3}
+.tate b{font-weight:400;font-size:1.5em;letter-spacing:.04em}
+.tcy{font-style:normal;-webkit-text-combine:horizontal;text-combine-upright:all;letter-spacing:0}
+
+/* 目錄和每一天的頁首：畫在左邊，標題直書在右邊，下面是說明 */
+.lead{display:grid;grid-template-columns:66% minmax(0,1fr);align-items:start}
+.lead .plate figcaption{padding-left:var(--pad)}
+.lead-t{grid-area:1/2;justify-self:end;max-height:var(--ph,88vw);padding:calc(var(--ph,88vw)*.13) 18px 0 0}
+.lead .scene{grid-area:1/1}
+.lead-c{grid-column:1/-1;padding:16px var(--pad) 0}

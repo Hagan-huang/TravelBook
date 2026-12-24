@@ -1,0 +1,49 @@
+/* 書頁：一頁是整個畫面的一張紙。翻頁、頁首、頁尾，還有下面那排分頁 */
+
+/* ---------- 翻頁（app/leaf.js）：平常只看得到 .on 那頁；翻的時候，要翻過去的那頁（.by）先疊在旁邊，上面那頁（.top）跟著手指走 ---------- */
+.app{position:relative;min-height:100vh;min-height:100dvh;padding-left:var(--nav);overflow-x:clip}
+.page,.cover,.shelf{display:none}
+.page{position:relative;isolation:isolate;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:calc(60px + var(--bot))}
+.page>*{flex:none}
+.page.on,.page.by{display:flex}
+.page.by{position:fixed;z-index:0;top:0;left:var(--nav);right:0}
+.page.top{z-index:2}
+.top{will-change:transform}
+/* 紙邊的影子（寬度跟 leaf.js 的 EDGE 一樣） */
+.top::after{content:"";position:absolute;z-index:11;top:0;bottom:0;left:100%;width:30px;background:linear-gradient(90deg,rgba(14,22,32,.36),rgba(14,22,32,.1) 34%,transparent);pointer-events:none}
+.leaf{width:100%}
+
+/* ---------- 天空：把那張畫的天空照原本的高度往旁邊接（images/sky/）。--img 和畫的高度 --ph 由 print.js 填 ---------- */
+.sky{position:relative;z-index:-1;height:0;pointer-events:none}
+.sky::before{content:"";position:absolute;top:0;left:0;right:0;height:calc(var(--ph,88vw)*.6);background:var(--img) 0 0/auto 100% repeat-x;-webkit-mask:linear-gradient(#000 58%,transparent);mask:linear-gradient(#000 58%,transparent)}
+.dark .sky::before{display:none}
+
+/* ---------- 航班、準備、記帳、附錄的頁首：橫幅的畫在右邊，天空往左接，標題寫在天空底下 ---------- */
+.ph{display:grid;grid-template-columns:minmax(0,1fr) 58%;align-items:end;margin-bottom:28px}
+.ph h2{font-size:44px;line-height:1.2;letter-spacing:.08em}
+.ph-t{padding:0 10px 4px var(--pad)}
+.ph-t p{word-break:keep-all;overflow-wrap:anywhere;color:var(--dim);font-size:15px;line-height:1.6;margin-top:8px}
+.ph-t b{font-weight:400;color:var(--ink)}
+.bit{display:inline-block}
+.ph .plate button{aspect-ratio:5/4}
+.ph .plate img{object-position:22% 0}
+.ph .plate figcaption{display:none}
+
+/* ---------- 頁尾：前後一頁、頁碼，水從下面漫上來，接到選單 ---------- */
+.folio{position:relative;margin-top:auto;padding:64px var(--pad) 150px}
+.folio::before{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:138px;background:var(--kon);-webkit-mask:url(../images/water.webp) 0 100%/304px 100% repeat-x;mask:url(../images/water.webp) 0 100%/304px 100% repeat-x}
+.folio::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:min(620px,76vh);background:linear-gradient(rgba(24,100,140,0),rgba(24,100,140,.05) 45%,rgba(20,92,134,.18));pointer-events:none}
+.dark .folio::after{display:none}
+.folio>div{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:14px;align-items:start;border-top:1px solid var(--line);padding-top:12px}
+.folio button{display:grid;align-content:start;text-align:left;min-height:66px;font:400 17px/1.5 var(--disp);color:var(--ai);align-self:start}
+.folio .next{justify-items:end;text-align:right}
+.folio small{display:block;font:400 13px/1.7 var(--body);color:var(--dim)}
+.folio .no{writing-mode:vertical-rl;font:400 18px/1.3 var(--disp);letter-spacing:.1em;color:var(--dim);padding-top:5px}
+
+/* ---------- 下面那排分頁：紺紙金泥，靛藍的和紙、金色的字。電腦版在左邊（screens.css） ---------- */
+.tabbar{position:fixed;z-index:20;left:0;right:0;bottom:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background-color:var(--kon);padding-bottom:var(--bot)}
+.tabbar button{position:relative;min-height:60px;font:400 17px/1 var(--disp);letter-spacing:.1em;text-indent:.1em;color:var(--kin);transition:color .2s}
+.tabbar button::before{content:"";position:absolute;top:0;left:50%;width:36px;height:3px;margin-left:-18px;background:var(--kin);transform:scaleX(0);transition:transform .3s var(--ease)}
+.tabbar .on{color:#fff}
+.tabbar .on::before{transform:none}
+.tabbar :focus-visible,.rail :focus-visible{outline-color:currentColor;outline-offset:-4px}

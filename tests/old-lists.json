@@ -1,0 +1,78 @@
+{
+ "todo": [
+  {
+   "id": "keta",
+   "text": "K-ETA：12 月底看韓國是否延長豁免，沒延長最晚 1/9 申請（我們 3 人）"
+  },
+  {
+   "id": "earrival",
+   "text": "免 K-ETA 入境的人填韓國電子入境卡（e-Arrival Card）"
+  },
+  {
+   "id": "transfer",
+   "text": "確認大邱轉機：兩段分開買，延誤有沒有保障"
+  },
+  {
+   "id": "vjw",
+   "text": "填 Visit Japan Web（入境日本）"
+  },
+  {
+   "id": "hozu",
+   "text": "預約 1/16 保津川遊船"
+  },
+  {
+   "id": "ninja",
+   "text": "預約 1/19 忍者體驗"
+  },
+  {
+   "id": "dinner",
+   "text": "訂 1/16 晚上 8 人晚餐"
+  },
+  {
+   "id": "firsttrain",
+   "text": "查 1/17 週日首班車時刻"
+  },
+  {
+   "id": "student",
+   "text": "帶學生證（EN HOTEL 入住要出示）"
+  },
+  {
+   "id": "checkin",
+   "text": "GK055 網路報到"
+  },
+  {
+   "id": "taxrefund",
+   "text": "日本 11/1 起退稅新制：買東西先付含稅價，1/21 在機場安檢前給海關看商品才退稅；退稅品先別拆、別託運，當天提早到機場"
+  },
+  {
+   "id": "safetyapp",
+   "text": "手機裝 Safety tips（日本觀光局官方 App，地震、海嘯警報有中文推播）"
+  },
+  {
+   "id": "sos",
+   "text": "在主頁「工具箱 → 緊急求助」填好旅平險、信用卡掛失電話"
+  }
+ ],
+ "shopping": [
+  {
+   "id": "icoca",
+   "text": "ICOCA（關西機場 JR 售票機）＋HARUKA 單程票；ICOCA & HARUKA 套票已停售"
+  },
+  {
+   "id": "keihan",
+   "text": "京阪 大阪・京都1日乗車券 ¥1,650（1/17 用，スルッとQRtto 先買，一次最多 4 張）"
+  },
+  {
+   "id": "yen",
+   "text": "日圓現金（屋台、錢湯常只收現金）"
+  },
+  {
+   "id": "esim",
+   "text": "日本網卡或 eSIM"
+  },
+  {
+   "id": "shoes",
+   "text": "防滑的鞋（比叡山、鞍馬可能積雪）"
+  }
+ ]
+}

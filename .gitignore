@@ -1,0 +1,9 @@
+# 私人資料：住宿、航班、試算表網址。只傳到自己手機，不會上傳
+trips/*/private.json
+private*.json
+# App「存一份備份」存出來的檔案：裡面有帳、照片、票券、緊急卡
+*-備份-*.json
+# 電腦自己放的
+desktop.ini
+Thumbs.db
+.DS_Store

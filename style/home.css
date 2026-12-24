@@ -1,0 +1,51 @@
+/* 目錄 */
+
+/* 畫裡在下雪，雪也落在整頁上（trip.js 的 snow） */
+#home.snow::before{content:"";position:absolute;z-index:-1;inset:0;background:url(../images/snow.webp) 50% 0/550px;pointer-events:none}
+.dark #home.snow::before{opacity:.2}
+#home .lead-c h3{font-size:26px;line-height:1.45}
+#home .lead-c p{color:var(--dim);font-size:15px}
+#home .wrap section:not(:empty){margin-top:36px}
+#home .wrap #hNext:not(:empty){margin-top:26px}
+
+/* ---------- 下一站、自己的航班 ---------- */
+.nx{display:block;width:100%;text-align:left;border-top:1px solid var(--ink);padding:16px 0 4px}
+.nx-k{display:flex;justify-content:space-between;gap:12px;font-size:15px;color:var(--dim)}
+.nx-k b{font-weight:400;color:var(--ink)}
+.nx-k span{white-space:nowrap}
+.nx h3{font-size:26px;line-height:1.45;margin:8px 0 4px}
+.nx .row2{column-gap:22px}
+.nx .row2 .btn{min-height:46px}
+.nx-fl{display:grid;grid-template-columns:auto minmax(30px,1fr) auto;align-items:start;gap:16px;margin-top:10px}
+.nx-fl time{display:block;font:400 42px/1.1 var(--disp)}
+.nx-fl>span>span{display:block;font-size:15px;color:var(--dim);margin-top:4px}
+.nx-fl .r{text-align:right}
+.nx-w{display:block;margin-top:14px;color:var(--red);font-size:15px}
+.guest{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--slip);padding:14px 16px;font-size:15px;line-height:1.6}
+
+/* ---------- 目錄：名稱、現在的狀況、一排點、頁碼 ---------- */
+.t-row{display:flex;align-items:baseline;gap:10px;width:100%;min-height:54px;padding:12px 0;text-align:left;border-top:1px solid var(--line)}
+.t-row b{flex:none;font:400 21px/1.4 var(--disp);color:var(--ai)}
+.t-row span{flex:0 1 auto;min-width:0;font-size:14px;line-height:1.5;color:var(--dim)}
+.t-row span b{font:inherit;color:inherit}
+.t-row i{flex:1 1 16px;align-self:center;height:0;border-bottom:2px dotted var(--line-2)}
+.t-row em{flex:none;font:400 17px/1.4 var(--disp);color:var(--dim)}
+/* 一天一條短冊：那天的畫、日期、直書的標題，染成那天的紙色 */
+.slips{display:grid;grid-template-columns:repeat(var(--n),minmax(0,92px));gap:14px 3px;margin:4px 0 16px}
+.slip{display:flex;flex-direction:column;align-items:center;min-width:0;padding-bottom:12px;background:var(--c,var(--slip));color:var(--ink);line-height:1.25}
+.s-p{display:block;align-self:stretch;height:104px;margin-bottom:9px;overflow:hidden;background:var(--slip)}
+.s-p img{width:100%;height:100%;object-fit:cover}
+.slip b{position:relative;isolation:isolate;font:400 21px/1.25 var(--disp)}
+.slip small{font-size:13px;color:var(--dim)}
+/* 最多兩欄字，窄的手機就縮小到放得下（--n：一列幾條） */
+.s-t{writing-mode:vertical-rl;margin-top:9px;font:400 15px/1.16 var(--disp);font-size:min(15px,(100vw - 41px - var(--n)*3px)/var(--n)/2.36);letter-spacing:.04em;white-space:nowrap;text-align:left}
+.s-t>span{display:block}
+.s-t>span+span{margin-top:1.08em} /* 跟大標題一樣，第二欄低一點 */
+/* 今天：紅太陽，跟日期列一樣 */
+.slip.now b{color:#fff}
+.slip.now b::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:30px;height:30px;margin:-15.5px 0 0 -15px;border-radius:50%;background:#b5301c}
+/* 還沒到的那幾天：畫淡一點，數字小一點，字還是要看得清楚 */
+.slip.off .s-p{opacity:.45}
+.slip.off b{font-size:16px;line-height:26px}
+.dark .slip{background:var(--slip)}
+.dark .s-p img{opacity:.88}

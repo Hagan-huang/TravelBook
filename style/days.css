@@ -1,0 +1,80 @@
+/* 行程：一天一頁 */
+
+/* ---------- 日期列：停在最上面，染成那天的天色 ---------- */
+.rail{position:sticky;top:0;z-index:10;display:grid;grid-template-columns:repeat(var(--days),minmax(0,1fr));background:linear-gradient(rgba(8,18,34,.2),transparent) 0 0/100% 100%,var(--sky) url(../images/paper.webp) 0 0/384px;background-blend-mode:normal,soft-light;color:var(--on);padding:calc(var(--top) + 2px) 8px 0}
+.rail.long{grid-template-columns:repeat(var(--days),minmax(44px,1fr));overflow-x:auto;scrollbar-width:none}
+.rail.long::-webkit-scrollbar{display:none}
+.dt{position:relative;isolation:isolate;padding:9px 0 10px;text-align:center;line-height:1.25}
+.dt b{display:block;font:400 22px/1.25 var(--disp)}
+.dt small{display:block;font-size:13px}
+.dt em{display:none}
+.dt::after{content:"";position:absolute;left:18%;right:18%;bottom:0;height:3px;background:currentColor;transform:scaleX(0)}
+.dt.on::after{transform:none}
+/* 這一組還沒到的那幾天：數字小一點 */
+.dt.off b{font-size:16px;line-height:27.5px}
+/* 今天：天空裡的太陽 */
+.dt.now b{position:relative;color:#fff}
+.dt.now b::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:31px;height:31px;margin:-16.5px 0 0 -15.5px;border-radius:50%;background:#b5301c}
+
+/* ---------- 頁首的說明 ---------- */
+.dh-s{display:flex;flex-wrap:wrap;column-gap:18px;row-gap:2px;font-size:15px;color:var(--dim);align-items:center}
+.dh-s b{font-weight:400;color:var(--ink)}
+.dh-t{display:flex;flex-wrap:wrap;column-gap:26px;padding-top:2px}
+.dh-t .btn{min-height:44px;font-size:15px}
+.gsel{margin-top:2px}
+.gsel .opts{column-gap:20px}
+.gsel .opts button{font-size:15px}
+.gsel p{font-size:14px;color:var(--dim);margin-top:8px}
+
+/* ---------- 行程 ---------- */
+.tl{margin-top:20px}
+.it{display:grid;grid-template-columns:60px minmax(0,1fr);column-gap:12px;align-items:baseline;padding:16px 0 15px;border-top:1px solid var(--line)}
+.it time{font:400 19px/1.5 var(--disp)}
+.it .n{display:block;font:400 21px/1.5 var(--disp);text-decoration:none;color:var(--ink)}
+.it a.n{text-decoration:underline;text-decoration-color:var(--line-2);text-decoration-thickness:1px;text-underline-offset:6px}
+/* 交通用小一點的黑體，跟要去的地方分開 */
+.it.t-move{border-top:0;padding:0 0 15px}
+.it.t-move time{font-size:17px;color:var(--dim)}
+.it.t-move .n,.it.t-note .n{font:400 16px/1.65 var(--body);color:var(--dim)}
+.it.t-move .n i{font-style:normal;color:var(--ink);margin-right:8px}
+.it .k{font-size:14px;line-height:1.5;color:var(--dim);display:flex;gap:12px;margin-bottom:1px}
+.it .k .live{color:var(--red)}
+.it .k .meet,.it .k .next{color:var(--ai)}
+.it .sub,.it .gs{font-size:15px;line-height:1.65;color:var(--dim);margin-top:3px}
+.it .gs{color:var(--ai)}
+.it .mf{display:flex;flex-wrap:wrap;column-gap:14px;font-size:14px;line-height:1.6;margin-top:4px;color:var(--dim)}
+.cdn{color:var(--ai)}.cdn.warn,.cdn.over{color:var(--red)}
+/* 價格靠右，標題折到第二行時可以用到整行的寬度 */
+.pchip{float:right;margin:2px 0 0 14px;font:400 16px/31px var(--disp);color:var(--ink);white-space:nowrap}
+.t-move .pchip,.t-note .pchip{margin-top:0;line-height:26px}
+.hk .pchip{margin-top:0;line-height:21px}
+button.pchip{position:relative;text-decoration:underline dotted;text-decoration-color:var(--dim);text-underline-offset:5px;text-decoration-thickness:1px}
+button.pchip::after{content:"";position:absolute;inset:-10px -8px}
+.pbrk{margin-top:8px;font-size:14px;line-height:1.7;color:var(--dim)}
+.pbrk div{display:flex;justify-content:space-between;gap:12px}
+.pbrk b{font-weight:400;color:var(--ink);white-space:nowrap}
+.lv-past *{color:var(--past)!important}
+/* 走過的收起來 */
+.past-b{display:block;min-height:44px;margin-top:14px;font-size:15px}
+.past-b+.tl{margin-top:2px}
+.tl.fold .lv-past{display:none}
+.lv-now time,.lv-now .n{color:var(--red)!important}
+.away{padding:36px 0;color:var(--dim)}
+.away p{font:400 26px/1.5 var(--disp);color:var(--ink)}
+.away .btn{margin-top:16px}
+
+/* ---------- 這天的花費 ---------- */
+.cost{margin-top:44px;padding-top:20px;border-top:1px solid var(--ink)}
+.cost-n{display:grid;grid-template-columns:repeat(3,1fr);margin:4px 0 16px}
+.cost-n dt{font-size:14px;color:var(--dim)}
+.cost-n dd{font:400 25px/1.35 var(--disp)}
+.pc-best b{font:400 20px/1.5 var(--disp);color:var(--ai)}
+.pc-best p{font-size:15px;color:var(--dim);line-height:1.7}
+.pc-best em{font-style:normal;color:var(--ink)}
+.cost .hint{margin-top:8px}
+.pc-miss{margin-top:10px;color:var(--red);font-size:15px}
+
+/* 行程什麼時候讀的，和一顆文字按鈕 */
+.rd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;margin-top:40px;color:var(--dim);font-size:14px}
+.rd:empty{display:none}
+.rd .btn{min-height:44px;font-size:14px}

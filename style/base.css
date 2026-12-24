@@ -1,0 +1,154 @@
+/* =========================================================
+   一本書：染色的和紙、沒有版權問題的老畫
+   一頁一張畫，畫旁邊直書標題；畫裡的天空往旁邊延伸，整頁像同一張版畫。
+   其他地方像印好的時刻表，只有字和細線。
+   每一頁的天色、紙色跟著那張畫走，寫在 trip.js 的 TONES；共用的顏色在下面這一區。
+   ========================================================= */
+:root{
+  color-scheme:light;
+  --slip:rgba(255,253,244,.46);  /* 貼上去的淡色紙條：輸入框、按鈕、提醒 */
+  --slip-2:rgba(255,253,244,.8);
+  --ink:#16202b;       /* 墨 */
+  --dim:rgba(22,32,43,.79);   /* 說明文字：半透明的墨，會透出每一頁的紙色，不會灰灰的 */
+  --past:rgba(22,32,43,.72);  /* 走過的行程 */
+  --line:rgba(38,44,50,.2);      /* 細線 */
+  --line-2:rgba(34,46,60,.46);   /* 輸入框、比較明顯的線 */
+  --ai:#1a436c;        /* 藍：版畫用的普魯士藍。按鈕、連結、選到的項目 */
+  --ai-d:#0f2d4b;
+  --on-ai:#fff;        /* 藍底上面的字 */
+  --bar:#16202b;       /* 下面跳出來的提示 */
+  --kon:#17334f;       /* 紺紙：選單和頁尾的水。上面的字用金泥色 */
+  --kin:#dcc48c;
+  --red:#9a2817;       /* 朱：只給「現在」「緊急」「超支」 */
+  --ok:#22573a;
+  --nav:0px;           /* 左邊選單的寬度（電腦才有） */
+  /* 路線圖：陸地、水、岸線、山、點、籤、字 */
+  --g-land:#f0e5c8;--g-water:#a9c3c4;--g-shore:#3c6a86;--g-hill:#b9c3a2;--g-ink:#39434c;--g-river:#1d4f74;--g-dot:#1a436c;--g-tag:#f9f0d6;--g-text:#16202b;
+  /* 書架：牆、木板、木板的邊 */
+  --wall:#c9b48c;--wood:#5a4029;--wood-2:#7d5c3c;
+  --disp:"Noto Serif TC","Cactus Classical Serif","Cactus More","Hiragino Mincho ProN","Songti TC",serif;
+  --ja:"Hiragino Mincho ProN","Yu Mincho","Shippori Mincho","Noto Serif JP",serif;
+  --body:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei UI","Microsoft JhengHei",sans-serif;
+  --pad:22px;
+  --ease:cubic-bezier(.22,.7,.2,1);
+  --top:env(safe-area-inset-top,0px);
+  --bot:env(safe-area-inset-bottom,0px);
+}
+/* 每一頁染成自己那張畫的顏色。--p- 開頭的由 print.js 的 hang 填在那一頁上；:root 的是現在這一頁，給視窗用 */
+:root,.page{
+  --paper:var(--p-paper,#ece2c7);  /* 紙 */
+  --sky:var(--p-sky,#164a7a);      /* 天色：選日期的那一列 */
+  --on:var(--p-on,#fff);           /* 天色上面的字：白或墨 */
+}
+
+/* 夜色：紺紙金泥，深藍的紙、金色的字。螢幕暗，晚上不刺眼，OLED 手機也比較省電
+   html.dark 由 print.js 的 setLook 加上去；拿給別人看的視窗（.white）還是用亮的 */
+.dark,.dark .page{--paper:#101d2c;--sky:#0a1420;--on:#dcc48c}
+.dark{
+  color-scheme:dark;
+  --slip:rgba(255,240,205,.07);--slip-2:rgba(255,240,205,.15);
+  --ink:#ece3cf;--dim:rgba(236,227,207,.74);--past:rgba(236,227,207,.62);--line:rgba(220,196,140,.24);--line-2:rgba(220,196,140,.5);
+  --ai:#dcc48c;--ai-d:#c7ac6d;--on-ai:#101d2c;--kon:#0a1420;--red:#f0957d;--ok:#93c9a5;--bar:#2b3d53;
+  --g-land:#16283b;--g-water:#2f5870;--g-shore:#7fa9ba;--g-hill:#2b4a4b;--g-ink:#c3b78f;--g-river:#a9cbd6;--g-dot:#dcc48c;--g-tag:#0d1926;--g-text:#ece3cf;
+  --wall:#141d28;--wood:#2a2019;--wood-2:#4a3827;
+}
+.dark .white{
+  color-scheme:light;color:#16202b;
+  --paper:#f1e9d3;--slip:rgba(255,253,244,.6);--slip-2:#fffdf4;--ink:#16202b;--dim:rgba(22,32,43,.79);--line:rgba(38,44,50,.2);--line-2:rgba(34,46,60,.46);--ai:#1a436c;--ai-d:#0f2d4b;--on-ai:#fff;
+}
+.dark .sheet{background-color:#15263a;border-top:1px solid var(--kin)}
+.dark .sheet.white{background-color:var(--paper)}
+.dark .in::placeholder{color:#a9aaa4}
+.dark select.in{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23dcc48c' stroke-width='1.4'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E")}
+.dark .ckrow input:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23101d2c' stroke-width='2'%3E%3Cpath d='M3 8.5l3.4 3.4L13 4.6'/%3E%3C/svg%3E")}
+
+/* ---------- 基本 ---------- */
+*,*::before,*::after{box-sizing:border-box}
+/* 只能上下捲；左右滑是翻頁（app/leaf.js） */
+html{-webkit-text-size-adjust:100%;scroll-padding-top:88px;overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom}
+html.lock,html.lock body{overflow:hidden}
+body{margin:0;background-color:var(--paper);color:var(--ink);font:400 16px/1.7 var(--body);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+h1,h2,h3,h4,p,ul,ol,dl,dd,figure{margin:0;padding:0}
+h1,h2,h3,h4{font-weight:400;font-family:var(--disp)}
+/* 私人資料（只存在手機的住宿、航班、行程）裡的字不送出去，標題字型就不會有。整串改用手機內建的字，才不會一個字粗、一個字細 */
+.own :is(.stay h4,.box b,.taxis button,.map text),.own-days :is(.it .n,.page:not(#home) .lead-t .tate,.lead-c h3,.s-t,.nx h3,.hd h3,.folio button){font-family:var(--body)}
+ul,ol{list-style:none}
+img{display:block;max-width:100%}
+img.gone{visibility:hidden}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+a{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--ai);outline-offset:3px}
+[tabindex="-1"]:focus{outline:none}
+time,.num,.pchip,.big,.ra,.v,output,dd{font-variant-numeric:lining-nums tabular-nums}
+.kw{word-break:keep-all;overflow-wrap:break-word;overflow-wrap:anywhere}
+.url{white-space:nowrap}
+.wrap{padding:0 var(--pad)}
+/* 和紙：纖維和細紋是一張中性灰的圖，用 soft-light 疊在任何顏色上 */
+.page,.gate,.sheet,.tabbar{background:var(--paper) url(../images/paper.webp) 0 0/384px;background-blend-mode:soft-light}
+.sec{font-size:22px;line-height:1.4;margin-bottom:12px}
+.sec small{font:400 14px/1 var(--body);color:var(--dim);margin-left:12px;letter-spacing:0}
+.hint,.src{color:var(--dim);font-size:14px;line-height:1.7}
+.src{font-size:13px;margin-top:10px}
+.mt{margin-top:14px}
+.empty{color:var(--dim);padding:18px 0}
+.neg{color:var(--red)}.pos{color:var(--ok)}
+.pend{font-style:normal;font-size:13px;color:var(--red);margin-left:8px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:var(--line-2)}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--red)}
+.row2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.bar{height:3px;background:var(--line);margin:12px 0 8px}
+.bar i{display:block;height:100%;background:var(--ai)}
+.ln{display:block;height:1px;background:var(--line-2);margin-top:23px}
+
+/* ---------- 按鈕：主要的是藍底，其他是細框；txt 是純文字，ft 是夾在句子裡的 ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border:1px solid var(--line-2);border-radius:2px;text-decoration:none;background:var(--slip);color:var(--ai);line-height:1.3;white-space:nowrap;cursor:pointer;transition:background .2s,color .2s}
+.btn.sm{min-height:44px;padding:0 15px;font-size:15px}
+.btn.pri{background:var(--ai);border-color:var(--ai);color:var(--on-ai)}
+.btn.txt{border:0;padding:0;background:none;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;text-decoration-color:var(--line-2)}
+/* 只有兩個字的按鈕很窄：看不見的範圍往兩邊加寬，手指比較好按 */
+.btn.txt{position:relative}
+.btn.txt::before,.opts button::before,.seg button::before,.tog button::before,.ftabs button::before{content:"";position:absolute;inset:0 -9px}
+.btn.full{width:100%;margin-top:20px;font-size:17px}
+.btn.busy{opacity:.65;pointer-events:none}
+.btn:active{background:var(--slip-2)}.btn.pri:active{background:var(--ai-d)}
+@media (hover:hover){.btn:hover{background:var(--slip-2)}.btn.pri:hover{background:var(--ai-d)}.btn.txt:hover{background:none;text-decoration-color:var(--ai)}}
+.btn:not(.txt),.chip,.enter{transition:background .2s,color .2s,border-color .2s,transform .12s}
+.btn:not(.txt):active,.chip:active,.enter:active{transform:scale(.97)}
+.btn.txt:active,.tool:active,.dt:active,.tabbar button:active,.taxis button:active,.phr:active,.folio button:active,.t-row:active,.slip:active,a.n:active,.nx:active,.x:active,.ft:active{opacity:.55}
+.btn[disabled]{opacity:.6;pointer-events:none}
+.btn:focus-within{outline:2px solid var(--ai);outline-offset:3px}
+.ft{position:relative;color:var(--ai);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:4px}
+.ft::after{content:"";position:absolute;inset:-12px -6px}
+.x{flex:none;width:44px;height:44px;display:grid;place-items:center;color:var(--dim)}
+.x svg{width:15px;height:15px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+
+/* 功能開關（base.js 的 ON）：沒有的功能整塊收起來 */
+.no-account :is(.who,.tog,.paxs,.bp-s>span,#fpick,#hGuest,#mtabs [data-m=group]),.no-flights [data-tab=flights],.no-map :is([data-map],[data-tool=map]),.no-fx :is(#fCur,.fx,.fxl),.no-phrases [data-tool=phrases],.no-tips [data-tool=tips],.no-secret #secretBox{display:none!important}
+
+/* ---------- 表單 ---------- */
+.fld{display:block;margin-top:20px}
+.fld>span{display:block;font-size:14px;color:var(--dim);margin-bottom:6px}
+.in{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line-2);border-radius:2px;background:var(--slip);font-size:16px;line-height:1.4;appearance:none;-webkit-appearance:none}
+.in::placeholder{color:#566069}
+.in:focus{outline:2px solid var(--ai);outline-offset:-1px;border-color:var(--ai)}
+select.in{padding-right:34px;background:var(--slip) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23434e59' stroke-width='1.4'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 13px center}
+textarea.in{resize:vertical}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-inner-spin-button{display:none}
+/* 選項：平常是字加細框，選到變藍底 */
+.chips,.quick{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 15px;border:1px solid var(--line-2);border-radius:2px;font-size:15px}
+.chip.on{background:var(--ai);border-color:var(--ai);color:var(--on-ai)}
+/* 分頁式的切換：選到的下面一條線 */
+.opts,.seg,.tog,.ftabs{display:flex;flex-wrap:wrap;column-gap:24px;border-bottom:1px solid var(--line)}
+.opts button,.seg button,.tog button,.ftabs button{position:relative;min-height:46px;color:var(--dim);transition:color .2s}
+.opts button::after,.seg button::after,.tog button::after,.ftabs button::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ai);transform:scaleX(0);transition:transform .3s var(--ease)}
+.opts .on,.seg .on,.tog .on,.ftabs .on{color:var(--ink)}
+.opts .on::after,.seg .on::after,.tog .on::after,.ftabs .on::after{transform:none}
+
+@keyframes in{from{opacity:0}}
+@keyframes suri{from{-webkit-mask-position:0 100%;mask-position:0 100%}to{-webkit-mask-position:0 0;mask-position:0 0}}
+@keyframes write{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(-2px)}}

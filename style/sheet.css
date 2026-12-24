@@ -1,0 +1,92 @@
+/* 跳出來的視窗：路線圖、票券、會話、緊急 */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(16,28,42,.5);display:flex;align-items:flex-end;justify-content:center;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .18s,visibility .18s}
+/* 打開時馬上看得見（只有關的時候慢慢淡出），這樣一打開就能把游標放進去，手機的鍵盤才會跟著出來 */
+.modal.open{visibility:visible;opacity:1;pointer-events:auto;transition:opacity .18s}
+.sheet{width:100%;max-width:640px;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;border-top:6px solid var(--sky);padding:22px var(--pad) calc(30px + var(--bot));transform:translateY(24px);transition:transform .24s var(--ease)}
+.modal.open .sheet{transform:none}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px}
+.hd h3{font-size:26px;line-height:1.4}
+.hd p{font-size:15px;color:var(--dim)}
+.hd .xx{flex:none;margin-top:-4px}
+.pfull{width:100%;height:auto;background:var(--slip)}
+.pnote{margin-top:14px}
+.src a,.pnote a{color:var(--ai);text-underline-offset:4px}
+.shs{font:400 20px/1.5 var(--disp);margin:28px 0 8px}
+.phr{display:block;width:100%;text-align:left;padding:12px 0;border-top:1px solid var(--line)}
+.phr .ja{display:block;font:400 19px/1.55 var(--ja)}
+.phr .zh{display:block;font-size:14px;color:var(--dim)}
+.tip{padding:14px 0;border-top:1px solid var(--line)}
+.tip b{font:400 20px/1.5 var(--disp)}
+.tip p{color:var(--dim);font-size:15px}
+.box{border-top:1px solid var(--line);padding-top:12px}.box b{font:400 20px/1.5 var(--disp)}
+.sosr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:baseline;padding:13px 0;border-top:1px solid var(--line);text-decoration:none}
+.sosr b{font:400 20px/1.4 var(--disp);color:var(--red);white-space:nowrap}
+.sosr small{grid-column:1/-1;font-size:14px;color:var(--dim)}
+.sosr.loud .t{font:400 18px/1.2 var(--disp)}.sosr.loud b{font-size:44px;line-height:1.1;font-variant-numeric:lining-nums}
+#sosNote{margin:4px 0 10px}
+/* 路線圖：古地圖。水是藍的，紙是黃的，地名寫在小籤上 */
+.gmap{display:block;width:100%;max-width:470px;height:auto;margin:0 auto 14px;background:var(--g-land)}
+.gmap a{outline-offset:2px}
+.gmap .hits{fill:transparent}
+.gmap .fr,.gmap .fr2{fill:none;stroke:var(--ink);stroke-width:1}
+.gmap .fr2{stroke-width:.5}
+.gmap .sea{fill:var(--g-water);stroke:var(--g-shore);stroke-width:1.2;vector-effect:non-scaling-stroke;fill-rule:evenodd}
+.gmap .ra path,.gmap .rb path{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.gmap .ra{stroke:var(--g-shore)}.gmap .rb{stroke:var(--g-water)}
+.gmap .hl{fill:var(--g-hill);stroke:var(--g-ink);stroke-width:.8;stroke-linejoin:round}
+.gmap .hs{fill:none;stroke:var(--g-ink);stroke-width:.6;stroke-linecap:round;opacity:.7}
+.gmap text{text-anchor:middle}
+.gmap .ht{font:400 11px/1 var(--disp);fill:var(--g-ink)}
+.gmap .rt{font:400 11.5px/1 var(--disp);fill:var(--g-river)}
+.gmap .way{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:.1 5;stroke-linecap:round}
+.gmap .dot{fill:var(--g-dot);stroke:var(--g-tag);stroke-width:1.2}
+.gmap .bed{fill:var(--g-ink);stroke:var(--g-tag);stroke-width:1.2}
+.gmap .arr{fill:var(--g-dot);stroke:var(--g-tag);stroke-width:1}
+.gmap .dn{font:400 12px/1 var(--body);fill:var(--g-tag)}
+.gmap .tag{fill:var(--g-tag);stroke:var(--g-ink);stroke-width:.8}
+.gmap .tt{font:400 14px/1 var(--disp);fill:var(--g-text)}
+.gmap .now .dot,.gmap .now .tag{fill:#9a2817}.gmap .now .tt,.gmap .now .dn{fill:#fff}
+.gmap .km{font:400 10.5px/1 var(--body);fill:var(--g-ink)}
+.gmap .km,.gmap .rt,.gmap .ht{stroke:var(--g-land);stroke-width:2.5;paint-order:stroke;stroke-linejoin:round}
+.gmap .nn path{fill:var(--g-ink)}.gmap .nn text{font:400 12px/1 var(--disp);fill:var(--g-ink)}
+.gmap .sc path{fill:none;stroke:var(--g-ink);stroke-width:1}
+.gmap .sc text{font:400 11px/1 var(--body);fill:var(--g-ink);text-anchor:start;stroke:var(--g-land);stroke-width:3;paint-order:stroke}
+.mnav{display:flex;justify-content:space-between;margin-bottom:6px}
+.mnav .btn{min-height:44px;font-size:15px}
+/* 票券：拿給櫃台看，編號要大、圖要滿 */
+.tn{display:block;font-size:18px;line-height:1.5;overflow-wrap:anywhere}
+.box .shs{margin:10px 0 0}
+.tixv h3{font:400 24px/1.45 var(--body);overflow-wrap:anywhere}
+.tixv .zh{color:var(--dim);font-size:15px}
+.tixv .memo-n{font-size:24px;line-height:1.5;margin-top:12px;overflow-wrap:anywhere}
+.tixv img{width:100%;height:auto;margin-top:18px;min-height:120px;background:#fff}
+.tixv .row2{margin-top:26px}
+/* 給司機、店員看：字要大 */
+.driver{padding:14px 0 4px}
+.driver .say{font:400 22px/1.6 var(--ja)}
+.driver .zh,.phbig .zh{font-size:14px;color:var(--dim)}
+.driver .nm{font:400 34px/1.45 var(--ja);margin-top:24px}
+.driver .nm small{display:block;font-size:.6em}
+.driver .zip{font-size:18px;margin-top:14px}
+.driver .ad{font:400 28px/1.55 var(--ja)}
+.driver .nt{font:400 20px/1.6 var(--ja);margin-top:14px}
+.driver .tel{display:inline-block;margin-top:14px;font-size:19px;color:var(--ai);text-underline-offset:4px}
+.driver .row2,.phbig .row2{margin-top:30px}
+.driver .row2 .btn,.phbig .row2 .btn{flex:1}
+.phbig{padding:46px 0 4px;text-align:center}
+.phbig .ja{font:400 38px/1.6 var(--ja);word-break:auto-phrase}
+.phbig .zh{font-size:16px;margin-top:18px}
+.toast{position:fixed;z-index:60;left:50%;bottom:calc(84px + var(--bot));max-width:min(88vw,420px);transform:translate(-50%,10px);background:var(--bar);color:#fff;padding:12px 20px;font-size:15px;line-height:1.6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.act{display:flex;align-items:center;gap:18px;text-align:left;width:max-content;padding:6px 8px 6px 20px}
+.toast.act.show{pointer-events:auto}
+.toast button{flex:none;min-height:44px;padding:0 12px;color:var(--kin);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.offline{position:fixed;z-index:45;left:0;right:0;bottom:calc(61px + var(--bot));background:var(--bar);color:#fff;font-size:14px;text-align:center;padding:8px;visibility:hidden}
+.book .offline.on{visibility:visible}
+/* 緊急卡：給醫護人員看，標題是當地文字 */
+.ecard .ec-t{font-size:20px;line-height:1.6}
+.ecard dl{margin:18px 0 22px}
+.ecard dl div{padding:12px 0;border-top:1px solid var(--line)}
+.ecard dt{font-size:14px;color:var(--dim)}
+.ecard dt small{margin-left:.8em;font-size:13px}
+.ecard dd{margin:4px 0 0;font-size:22px;line-height:1.5;overflow-wrap:anywhere}

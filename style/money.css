@@ -1,0 +1,46 @@
+/* 記帳 */
+.who{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;font-size:15px;color:var(--dim);margin-bottom:14px}
+.who b{font-weight:400;color:var(--ink)}
+.who span{flex:1 1 200px}
+.seg{margin-bottom:28px}
+.seg button{font-size:17px}
+#mView section+section{margin-top:44px}
+#mView .join{max-width:440px}
+.tog{margin-bottom:22px;border:0}
+.amt{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:12px;align-items:end;border-bottom:1px solid var(--ink)}
+.amt label{display:flex;align-items:baseline;gap:8px;min-width:0}
+.amt label span{font:400 30px/1 var(--disp);color:var(--dim)}
+.amt label .in{border:0;background:none;padding:4px 0;font:400 48px/1.2 var(--disp);min-height:72px;min-width:0}
+.amt label .in:focus{outline:0}
+.amt:focus-within{border-bottom-color:var(--ai);box-shadow:0 1px 0 var(--ai)}
+.amt.nt label span{font-size:24px}
+.amt select{margin-bottom:10px}
+.quick{margin-top:14px}
+.quick .chip{border:0;padding:0 12px 0 0;color:var(--ai);font:400 17px/1 var(--disp);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px;text-decoration-color:var(--line-2)}
+.cats{display:grid;grid-template-columns:repeat(6,1fr);gap:0;border:1px solid var(--line-2);border-radius:2px}
+.cats .chip{border:0;border-radius:0;padding:0}
+.cats .chip+.chip{border-left:1px solid var(--line)}
+.custom{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:8px 14px;align-items:center;margin-top:12px}
+.big{font:400 50px/1.2 var(--disp)}
+.big small{display:block;font:400 16px/1.6 var(--body);color:var(--dim)}
+.cat{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;font-size:15px;padding:5px 0}
+.cat .bar{margin:0}.cat .v{font:400 17px/1.4 var(--disp)}
+.dayh{display:flex;justify-content:space-between;font-size:15px;color:var(--dim);padding:20px 0 6px}
+.rec{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.rt{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.55}
+.rt small,.ra small,.settle small{display:block;font:400 14px/1.6 var(--body);color:var(--dim)}
+.ra{text-align:right;font:400 19px/1.35 var(--disp);white-space:nowrap}
+.rec .x{margin:-6px -12px -6px -4px}
+.status{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px;margin-bottom:26px}
+/* 誰還誰：一列放不下，金額就換到下一行 */
+.settle{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 12px;padding:12px 0;border-top:1px solid var(--line);font:400 19px/1.5 var(--disp)}
+.settle p{display:grid;grid-template-columns:minmax(0,auto) auto minmax(0,auto);gap:12px;max-width:100%}
+.settle span{font:400 17px/1.6 var(--body);overflow-wrap:anywhere}
+.settle i{font-style:normal;color:var(--dim)}
+.settle b{font-weight:400;text-align:right;white-space:nowrap;margin-left:auto}
+.bal{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:8px;padding:10px 0;border-top:1px solid var(--line);font-size:15px;font-variant-numeric:tabular-nums}
+.bal span+span{text-align:right;white-space:nowrap}
+.bal.h{color:var(--dim);font-size:14px;border-top:0;padding-bottom:6px}
+.bal.two{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:2px}
+.two span:first-child{grid-column:1/-1}
+.two.h span:first-child{display:none}
