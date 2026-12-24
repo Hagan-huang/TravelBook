@@ -1,6 +1,6 @@
 // 離線：網站存在手機裡，打開時直接用手機裡的，不等網路
 // 版本號用 node tools/site.mjs release 一次換掉，不用手動改
-const V = "2026122401", VER = "book-v" + V;
+const V = "2026122501", VER = "book-v" + V;
 const IMG = "book-images-1", FONT = "book-fonts-1"; // 畫和字型不跟著版本清掉，換版本時不用重新下載
 // 圖片和字型存過一次就不會再問網路。圖片內容改了要換檔名；全部都換過的話，把 IMG 的數字加一
 const at = (dir, names, ext) => names.split(" ").map(n => `./${dir}/${n}.${ext}?v=${V}`);

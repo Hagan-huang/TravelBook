@@ -7,6 +7,7 @@ const add = (kb, what) => log.push([kb, what]), sum = () => Math.round(log.reduc
 const fix = (p, d) => { add((/\.(webp|png)$/.test(p) ? d : gzipSync(d)).length / KB, p); return d; };
 const watch = r => { const font = {}; r.b.subs.push(d => { if (d.method === "Network.responseReceived" && /gstatic|googleapis/.test(d.params.response.url) && !d.params.response.fromServiceWorker && !d.params.response.fromDiskCache) font[d.params.requestId] = d.params.response.url; if (d.method === "Network.loadingFinished" && font[d.params.requestId]) add(d.params.encodedDataLength / KB, "字型/" + font[d.params.requestId].split("/")[2]); }); };
 
+// 這裡只數檔案。標頭和讀試算表還要大約 20 KB，加起來不能超過 500 KB，所以上限是 480
 const first = (w, h, max) => async (ok, start) => {
   const r = await start("t_solo", +PORT, { fix }); watch(r); await r.size(w, h, 2); await r.b.go(r.U); await until(r.b, "window.__kept", 9000); await wait(1500);
   const n0 = sum(); ok(`第一次打開，停在封面：${max} KB 以內`, n0 <= max, `${n0} KB（${big()}）`); const twice = log.map(x => x[1]).filter((x, i, a) => !/字型|webmanifest/.test(x) && a.indexOf(x) !== i); ok("同一個檔案不會下載兩次", !twice.length, twice); log = [];
@@ -18,7 +19,7 @@ const first = (w, h, max) => async (ok, start) => {
 // 記下網頁排了哪些計時、動畫。放著不動時只能有「每分鐘更新一次」那一個
 const SPY = `(()=>{const w=window;w.__spy=[];const st=w.setTimeout,si=w.setInterval,ra=w.requestAnimationFrame;w.setTimeout=(f,ms,...a)=>{w.__spy.push(['計時',Math.round(ms||0)]);return st(f,ms,...a)};w.setInterval=(f,ms,...a)=>{w.__spy.push(['一直重複',ms]);return si(f,ms,...a)};w.requestAnimationFrame=f=>{w.__spy.push(['動畫',0]);return ra(f)}})()`;
 const PARTS = {
-  phone: first(390, 844, 500), wide: first(1280, 800, 500),
+  phone: first(390, 844, 480), wide: first(1280, 800, 480),
   async idle(ok, start) {
     const r = await start("t_demo", +PORT, { fix, limit: 100000 }); watch(r); await r.S("Page.addScriptToEvaluateOnNewDocument", { source: SPY }); await r.clock("2027-01-17T13:05:10+09:00"); await r.open(); await r.js(DEMO()); await r.open(); await r.S("Performance.enable");
     const cost = async () => Object.fromEntries((await r.S("Performance.getMetrics")).metrics.filter(m => /^(LayoutCount|RecalcStyleCount|TaskDuration|ScriptDuration)$/.test(m.name)).map(m => [m.name, m.value]));

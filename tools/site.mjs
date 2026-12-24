@@ -166,7 +166,8 @@ async function checkOne(k, bad, note, core) {
   const age = !rules.rules.length ? 0 : Math.floor((now - new Date(rules.checked)) / 864e5); if (age > 45 && !over(T)) note(`票價是 ${age} 天前查的（${rules.checked}）`);
 
   // 6 流量：在國外用的是漫遊網路，檔案不要越改越大。文字檔照壓縮後算；標題字型一個字大約 0.18 KB。封面直的、橫的畫面各用一張，兩種都要算
-  const base = [...core, "sw.js", "images/icon-48.png", "images/icon-192.png", ...SW.PICS.map(bare), ...SW.BOOK(b.id).map(bare), img("sky", b.cover)].reduce((a, f) => a + (has(f) ? kb(f) : 0), new Set(BASE + b.font).size * .18);
+  // 每個檔案還會多傳大約 0.2 KB 的標頭，接了試算表的會再讀一次，大約 8 KB。不算進去會少報快 20 KB（2026-12-25 在真的網址比對過）
+  const first = [...core, "sw.js", "images/icon-48.png", "images/icon-192.png", ...SW.PICS.map(bare), ...SW.BOOK(b.id).map(bare), img("sky", b.cover)], base = first.reduce((a, f) => a + (has(f) ? kb(f) : 0) + .2, new Set(BASE + b.font).size * .18 + (T.SHEET_URL ? 8 : 0));
   const [tall, wide] = [b.cover, b.cover + "-f"].map(k => Math.round(base + (has(img("prints", k)) ? kb(img("prints", k)) : 0)));
   if (Math.max(tall, wide) > 500) note(`第一次打開要下載 ${Math.max(tall, wide)} KB（${tall > wide ? "直" : "橫"}的畫面），超過 500 KB 了，把封面圖壓小一點`);
   for (const p of Object.keys(P)) if (kb(img("prints", p)) > 130) note(`${img("prints", p)} 超過 130 KB，壓小一點`);

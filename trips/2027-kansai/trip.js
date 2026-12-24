@@ -11,7 +11,7 @@ window.TRIP = {
   // 想單獨開關某個功能，寫 use: { safe: true }，有哪些看 app/base.js 的 ON
   people: 8,
   departAt: "2027-01-13T01:55:00+08:00",
-  updated: "2026-12-24",
+  updated: "2026-12-25",
 
   // 共用帳本：Google Apps Script 部署後的網址（設定步驟見 README）
   SHEET_URL: "https://script.google.com/macros/s/AKfycbwOpjTe9wPVYV4QP1Sl7c1Rf0TN4n66Gn96t36PQorv4yIU3pHELckhgYSiupUTiuOdvA/exec",
